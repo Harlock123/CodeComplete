@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- CodeComplete's icon: a SQL Server table written out as a page of code, on the dark panel the apps share
+       (CCReimagined's sibling, in amber). The source of AppIcon.ico, AppIcon.png and AppIcon.icns: run
+       make-icons.sh after changing it. AppIcon-small.svg is the same picture with fewer lines, for 24 px and under. -->
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#24283b"/>
+      <stop offset="1" stop-color="#16161e"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2f3549"/>
+      <stop offset="1" stop-color="#1a1b26"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#panel)"/>
+  <rect x="8.5" y="8.5" width="239" height="239" rx="51.5" fill="none" stroke="#ff9e64" stroke-opacity="0.6" stroke-width="5"/>
+
+  <!-- the table: an amber header row over a grid of cells -->
+  <rect x="36" y="40" width="124" height="104" rx="14" fill="#c0caf5"/>
+  <path d="M36 54 A14 14 0 0 1 50 40 H146 A14 14 0 0 1 160 54 V70 H36 Z" fill="#ff9e64"/>
+  <g stroke="#565f89" stroke-width="5">
+    <path d="M36 107 H160"/>
+    <path d="M77 70 V144 M118 70 V144"/>
+  </g>
+  <path d="M77 40 V70 M118 40 V70" stroke="#c0622f" stroke-width="5"/>
+
+  <!-- the arrow from table to code -->
+  <path d="M72 158 V182 Q72 194 84 194 H100" fill="none" stroke="#e0af68" stroke-width="10" stroke-linecap="round"/>
+  <path d="M96 180 L114 194 L96 208 Z" fill="#e0af68" stroke="#e0af68" stroke-width="6" stroke-linejoin="round"/>
+
+  <!-- the page of code it becomes -->
+  <path d="M124 104 H196 L224 132 V214 Q224 228 210 228 H138 Q124 228 124 214 Z" fill="url(#page)" stroke="#9ece6a" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M196 104 V122 Q196 132 206 132 H224" fill="none" stroke="#9ece6a" stroke-width="5" stroke-linejoin="round"/>
+  <g stroke-width="10" stroke-linecap="round">
+    <path d="M142 148 H180" stroke="#bb9af7"/>
+    <path d="M156 168 H206" stroke="#7aa2f7"/>
+    <path d="M156 188 H194" stroke="#9ece6a"/>
+    <path d="M142 208 H170" stroke="#bb9af7"/>
+  </g>
+</svg>

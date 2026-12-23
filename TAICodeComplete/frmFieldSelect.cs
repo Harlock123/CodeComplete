@@ -18,6 +18,7 @@ namespace TAICodeComplete
         public frmFieldSelect(List<string> fnames)
         {
             InitializeComponent();
+            this.Icon = Program.AppIcon;
 
             chkLBfields.Items.Clear();
 

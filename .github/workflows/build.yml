@@ -1,0 +1,119 @@
+# Every push: build CodeComplete (.NET Framework 4.7.2, WinForms, so Windows only) in Release and zip the
+# program with everything it needs beside it. The zip is attached to the workflow run; pushes to master also
+# refresh the "latest" pre-release, and a v* tag (e.g. v1.1.0) makes a proper release.
+name: Build
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# A newer push to the same branch cancels an older run still in progress, so the rolling "latest"
+# release can never be overwritten by an older build that finished later.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+      - uses: microsoft/setup-msbuild@v2
+      - uses: NuGet/setup-nuget@v2
+      - name: Restore
+        run: nuget restore TAICodeComplete.sln
+      - name: Build
+        run: msbuild TAICodeComplete.sln /p:Configuration=Release /m /verbosity:minimal
+      - name: Package
+        shell: pwsh
+        run: |
+          $out = "TAICodeComplete\bin\Release"
+          $pkg = "dist\CodeComplete"
+          New-Item -ItemType Directory -Force $pkg | Out-Null
+          Copy-Item "$out\*" $pkg -Recurse -Exclude *.pdb,*.xml
+          # The VB PowerPacks reference isn't copied by the build (Private=False) and may not be in the GAC.
+          Copy-Item TAICodeComplete\SupportDLLs\Microsoft.VisualBasic.PowerPacks.Vs.dll $pkg
+          # The HTML preview loads jQuery, jQuery UI and w2ui from beside the program (see AGENTS.md).
+          Copy-Item TAICodeComplete\bin\Debug\JS "$pkg\JS" -Recurse
+          Copy-Item TAICodeComplete\bin\Debug\*.js,TAICodeComplete\bin\Debug\*.css,TAICodeComplete\bin\Debug\STYLE.CSS $pkg -ErrorAction SilentlyContinue
+          Copy-Item README.md,LICENSE,CodeComplete_Documentation.html $pkg
+          Get-ChildItem $pkg -Recurse | Select-Object -ExpandProperty FullName
+      - name: Check --version
+        shell: pwsh
+        run: |
+          $p = Start-Process dist\CodeComplete\TAICodeComplete.exe -ArgumentList '--version' -Wait -PassThru -NoNewWindow `
+            -RedirectStandardOutput ver.txt
+          $v = (Get-Content ver.txt -Raw).Trim()
+          Write-Output "exit $($p.ExitCode): $v"
+          if ($p.ExitCode -ne 0 -or $v -notmatch '^CodeComplete \d+\.\d+\.\d+$') { throw "--version printed '$v'" }
+          if ($env:GITHUB_REF -like 'refs/tags/v*' -and $v -ne "CodeComplete $($env:GITHUB_REF_NAME.Substring(1))") {
+            throw "the tag $env:GITHUB_REF_NAME doesn't match '$v' (AssemblyInformationalVersion in Properties\AssemblyInfo.cs)"
+          }
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path dist\CodeComplete -DestinationPath dist\CodeComplete-win-x86.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: CodeComplete-win-x86
+          path: dist/CodeComplete-win-x86.zip
+          archive: false
+          if-no-files-found: error
+
+  release:
+    needs: build
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/tags/v'))
+    runs-on: ubuntu-24.04  # pinned: ubuntu-latest moves to 26 on 2026-10-19
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+          pattern: CodeComplete-*
+          merge-multiple: true
+          skip-decompress: true
+      - uses: actions/checkout@v7
+        with:
+          path: source
+          sparse-checkout: |
+            packaging/release-install.md
+          sparse-checkout-cone-mode: false
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # Retry GitHub API calls a few times: a transient error must not leave a half-done release.
+          retry() { for i in 1 2 3 4; do "$@" && return 0; echo "attempt $i failed: $*" >&2; sleep $((i * 15)); done; return 1; }
+          notes="Built automatically from ${GITHUB_SHA::7} on master. Windows only: unzip CodeComplete-win-x86.zip and run TAICodeComplete.exe from the CodeComplete folder (needs .NET Framework 4.7.2, part of Windows 10 and 11)."
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            retry gh release create "$GITHUB_REF_NAME" artifacts/* --title "CodeComplete $GITHUB_REF_NAME" \
+              --notes-file source/packaging/release-install.md --generate-notes  # how to install, then the changelog
+          elif gh release view latest >/dev/null 2>&1; then
+            # A rolling pre-release of the newest master build, updated in place and never deleted: replace the
+            # files first (the old release stays usable if this fails), then move the tag, then the notes.
+            retry gh release upload latest artifacts/* --clobber
+            retry gh api -X PATCH "repos/$GH_REPO/git/refs/tags/latest" -f sha="$GITHUB_SHA" -F force=true
+            retry gh release edit latest --prerelease --target "$GITHUB_SHA" --title "Latest build (master)" --notes "$notes"
+          else
+            retry gh release create latest artifacts/* --prerelease --target "$GITHUB_SHA" \
+              --title "Latest build (master)" --notes "$notes"
+          fi
+      - name: Refresh the portfolio site
+        # Asks Harlock123.github.io to rebuild now, so the portfolio offers this build straight away instead of at
+        # its daily rebuild. Never fails the release.
+        env:
+          SITE_REFRESH_TOKEN: ${{ secrets.SITE_REFRESH_TOKEN }}
+        run: |
+          if [ -z "$SITE_REFRESH_TOKEN" ]; then
+            echo "::notice::SITE_REFRESH_TOKEN is not set; the site will pick this build up at its daily rebuild."
+            exit 0
+          fi
+          curl -sSf -X POST https://api.github.com/repos/Harlock123/Harlock123.github.io/dispatches \
+            -H "Authorization: Bearer $SITE_REFRESH_TOKEN" -H "Accept: application/vnd.github+json" \
+            -d "{\"event_type\":\"portfolio-refresh\",\"client_payload\":{\"repo\":\"$GITHUB_REPOSITORY\"}}" \
+            || echo "::warning::Could not ask the site to refresh; it will pick this build up at its daily rebuild."

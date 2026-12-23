@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" shape-rendering="crispEdges">
+  <!-- AppIcon.svg with fewer, heavier lines on a 16 px grid (16 units a pixel), so it still reads at 16 to 24 px.
+       make-icons.sh uses it for those sizes. -->
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#1f2335" shape-rendering="auto"/>
+  <rect x="12" y="12" width="232" height="232" rx="48" fill="none" stroke="#ff9e64" stroke-width="12" shape-rendering="auto"/>
+  <rect x="32" y="32" width="128" height="112" fill="#c0caf5"/>
+  <rect x="32" y="32" width="128" height="32" fill="#ff9e64"/>
+  <rect x="32" y="96" width="128" height="16" fill="#565f89"/>
+  <rect x="80" y="64" width="16" height="80" fill="#565f89"/>
+  <rect x="112" y="96" width="128" height="144" fill="#9ece6a"/>
+  <rect x="128" y="112" width="96" height="112" fill="#1a1b26"/>
+  <rect x="144" y="128" width="48" height="16" fill="#bb9af7"/>
+  <rect x="144" y="160" width="64" height="16" fill="#7aa2f7"/>
+  <rect x="144" y="192" width="48" height="16" fill="#9ece6a"/>
+</svg>

@@ -48,6 +48,7 @@ namespace TAICodeComplete
         {
 
             InitializeComponent();
+            this.Icon = Program.AppIcon;
 
             lblOneMoment.Visible = true;
             cmboServers.Enabled = false;

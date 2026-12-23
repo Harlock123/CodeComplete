@@ -15,6 +15,7 @@ namespace TAICodeComplete
         public TestForm1()
         {
             InitializeComponent();
+            this.Icon = Program.AppIcon;
         }
 
         //private MemberAssessments Pack()

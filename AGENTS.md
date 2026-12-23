@@ -43,6 +43,10 @@ NuGet packages come from `TAICodeComplete/packages.config` into a `packages/` fo
   next to the program and loads the jQuery, jQuery UI and w2ui files under `JS/`. Don't delete the folder when
   cleaning build output.
 - `Images/`: arrow icons (embedded resources) and the README screenshots.
+- `Assets/`: the app icon. `AppIcon.svg` and `AppIcon-small.svg` (16 to 24 px, on a pixel grid) are the sources;
+  `make-icons.sh` (rsvg-convert and ImageMagick, on Linux or WSL) renders `AppIcon.ico`, `AppIcon.png` and
+  `AppIcon.icns`.
+- `packaging/release-install.md`: the install steps at the top of a tagged release's notes.
 
 ## Rules that keep it working
 
@@ -51,6 +55,13 @@ NuGet packages come from `TAICodeComplete/packages.config` into a `packages/` fo
   added there as `<Compile>` items.
 - **Line endings.** Most sources are CRLF, and some files have a UTF-8 byte-order mark. Keep each file's existing
   line endings and encoding so diffs show only real changes.
+- **The icon.** `Assets/AppIcon.ico` is the `.exe`'s icon (`ApplicationIcon`) and is embedded as a resource that
+  `Program.AppIcon` loads; every form sets `this.Icon = Program.AppIcon;` after `InitializeComponent()`. A new form
+  does the same. After changing an SVG, run `make-icons.sh` and commit everything it writes.
+- **`--version`.** `TAICodeComplete.exe --version` (or `-v`) prints `CodeComplete <version>` and exits without
+  opening a window (it attaches to the parent console). It prints
+  `AssemblyInformationalVersion` from `Properties/AssemblyInfo.cs`, which a `v*` tag must match.
+- **Release is x86.** `TAIGridControl2.dll` is 32-bit only, so both configurations target x86.
 - **No secrets in the repo.** Connection strings and LM Studio addresses are typed into the UI at run time; don't
   commit real server names or credentials.
 
@@ -59,3 +70,11 @@ NuGet packages come from `TAICodeComplete/packages.config` into a `packages/` fo
 - Build in Visual Studio and try the change against a test database.
 - Update `README.md`, and the matching tab section in `CodeComplete_Documentation.html`, when a tab's behaviour
   changes.
+
+## CI and releases
+
+`.github/workflows/build.yml` runs on every push, on pull requests, on `v*` tags and by hand, on a `windows-2025`
+runner: `nuget restore`, `msbuild` in Release, then it packs the program with PowerPacks, the `JS` files, the
+README and the user guide into `CodeComplete-win-x86.zip` and checks `--version`. A push to master refreshes the
+`latest` pre-release; a `v*` tag makes a release with the zip. To release, bump `AssemblyInformationalVersion`
+(and `AssemblyVersion`/`AssemblyFileVersion`), push, and tag `vX.Y.Z` once the build passes.

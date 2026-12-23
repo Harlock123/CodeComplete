@@ -18,6 +18,7 @@ namespace TAICodeComplete
         public tblDocDefTemplateUI(tbldocDefTemplate thing)
         {
             InitializeComponent();
+            this.Icon = Program.AppIcon;
 
             TheThing = thing;
 

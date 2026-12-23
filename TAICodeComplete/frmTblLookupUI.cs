@@ -17,6 +17,7 @@ namespace TAICodeComplete
         public frmTblLookupUI(tblLookup thing)
         {
             InitializeComponent();
+            this.Icon = Program.AppIcon;
 
             TheThing = thing;
 
@@ -27,6 +28,7 @@ namespace TAICodeComplete
         public frmTblLookupUI(tblLookup thing,bool foradd)
         {
             InitializeComponent();
+            this.Icon = Program.AppIcon;
 
             TheThing = thing;
 

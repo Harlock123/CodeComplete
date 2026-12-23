@@ -25,12 +25,14 @@ namespace TAICodeComplete
         public frmSelectLookupFields()
         {
             InitializeComponent();
+            this.Icon = Program.AppIcon;
 
         }
 
         public frmSelectLookupFields(string connectionstring)
         {
             InitializeComponent();
+            this.Icon = Program.AppIcon;
 
             DSN = connectionstring;
 

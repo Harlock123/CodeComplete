@@ -19,9 +19,39 @@ namespace TAICodeComplete
         /// <summary>
         /// The main entry point for the application.
         /// </summary>
-        [STAThread]
-        static void Main()
+        // The icon from Assets\AppIcon.ico (embedded): every form sets it as its title bar and taskbar icon.
+        static System.Drawing.Icon _appIcon;
+        public static System.Drawing.Icon AppIcon
         {
+            get
+            {
+                if (_appIcon == null)
+                {
+                    using (var s = typeof(Program).Assembly.GetManifestResourceStream("TAICodeComplete.Assets.AppIcon.ico"))
+                    {
+                        if (s != null) _appIcon = new System.Drawing.Icon(s);
+                    }
+                }
+                return _appIcon;
+            }
+        }
+
+        [DllImport("kernel32.dll")]
+        static extern bool AttachConsole(int dwProcessId);
+
+        [STAThread]
+        static void Main(string[] args)
+        {
+            if (args.Length > 0 && (args[0] == "--version" || args[0] == "-v"))
+            {
+                // A WinExe has no console of its own: borrow the one it was started from, if any.
+                AttachConsole(-1);
+                var info = (AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(
+                    typeof(Program).Assembly, typeof(AssemblyInformationalVersionAttribute));
+                Console.WriteLine("CodeComplete " + (info != null ? info.InformationalVersion : typeof(Program).Assembly.GetName().Version.ToString()));
+                return;
+            }
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new frmMain());

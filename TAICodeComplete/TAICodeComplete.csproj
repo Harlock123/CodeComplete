@@ -10,6 +10,7 @@
     <RootNamespace>TAICodeComplete</RootNamespace>
     <AssemblyName>TAICodeComplete</AssemblyName>
     <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
+    <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
     <FileAlignment>512</FileAlignment>
     <SccProjectName>
     </SccProjectName>
@@ -50,7 +51,8 @@
     <Prefer32Bit>true</Prefer32Bit>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
-    <PlatformTarget>AnyCPU</PlatformTarget>
+    <!-- x86 like Debug: TAIGridControl2.dll is 32-bit only, so an AnyCPU build fails to load it on 64-bit Windows. -->
+    <PlatformTarget>x86</PlatformTarget>
     <DebugType>pdbonly</DebugType>
     <Optimize>true</Optimize>
     <OutputPath>bin\Release\</OutputPath>
@@ -234,6 +236,12 @@
     <Content Include="SupportDLLs\TAIGridControl2.dll" />
     <Content Include="SupportDLLs\TAIGridControl2.pdb" />
     <Content Include="SupportDLLs\TAIGridControl2.xml" />
+    <EmbeddedResource Include="Assets\AppIcon.ico" />
+    <None Include="Assets\AppIcon.svg" />
+    <None Include="Assets\AppIcon-small.svg" />
+    <None Include="Assets\AppIcon.png" />
+    <None Include="Assets\AppIcon.icns" />
+    <None Include="Assets\make-icons.sh" />
     <EmbeddedResource Include="Images\ArrowDOWN.png" />
     <EmbeddedResource Include="Images\ArrowLEFT.png" />
     <EmbeddedResource Include="Images\ArrowRIGHT.png" />
